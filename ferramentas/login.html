@@ -43,16 +43,66 @@ button:disabled{opacity:.6;cursor:wait}
 :focus-visible{outline:3px solid var(--verde);outline-offset:2px}
 .erro{min-height:1.5em;margin:12px 0 0;color:var(--queda);font-weight:600;font-size:14px}
 body{background:radial-gradient(circle at 50% 30%,var(--menta) 0,var(--papel) 62%)}
-.cartao{animation:subir .8s cubic-bezier(.2,.7,.2,1) both;box-shadow:0 18px 40px -26px rgba(31,43,39,.5)}
-.logo{animation:logoEntra 1.1s cubic-bezier(.2,.7,.2,1) .15s both}
-button{transition:transform .15s,filter .15s}
+.cartao{position:relative;box-shadow:0 18px 40px -26px rgba(31,43,39,.5);transition:opacity .28s ease,transform .28s ease}
+.cartao.sai{opacity:0;transform:scale(.97)}
+button{position:relative;transition:transform .15s,filter .15s}
+button:disabled::after{content:"";position:absolute;right:16px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;
+  border:2px solid rgba(15,42,31,.25);border-top-color:#0F2A1F;animation:gira .7s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+/* ---------- Abertura: a logo é montada e voa para o cartão ---------- */
+body.intro-on{overflow:hidden}
+body.intro-on .cartao{visibility:hidden}
+.cartao.entra{animation:aparece .5s ease both}
+.cartao.entra>h1,.cartao.entra>p,.cartao.entra label,.cartao.entra input,.cartao.entra button{animation:subir .6s cubic-bezier(.2,.7,.2,1) both}
+.cartao.entra>h1{animation-delay:.15s}.cartao.entra>p{animation-delay:.22s}
+.cartao.entra label:nth-of-type(1),.cartao.entra input:nth-of-type(1){animation-delay:.3s}
+.cartao.entra label:nth-of-type(2),.cartao.entra input:nth-of-type(2){animation-delay:.38s}
+.cartao.entra button{animation-delay:.46s}
+.cartao.voo .logo{opacity:0}
+#intro{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:22px;padding:24px;overflow:hidden;
+  background:var(--papel);transition:background-color .6s ease}
+#intro.voando{background-color:transparent}
+#intro.voando .fundo,#intro.voando .in-bolhas,#intro.voando .in-barra,#intro.voando .in-pct,#intro.voando .in-sub{opacity:0;transition:opacity .45s ease}
+#intro.voando .in-sub{animation:none}
+#intro .fundo{position:absolute;inset:-25%;pointer-events:none;filter:blur(8px);
+  background:radial-gradient(38% 38% at 30% 35%,rgba(73,192,143,.26),transparent 70%),
+    radial-gradient(32% 32% at 72% 68%,rgba(58,120,168,.14),transparent 70%),
+    radial-gradient(30% 30% at 62% 22%,rgba(156,214,181,.32),transparent 70%);
+  animation:fundoGira 12s ease-in-out infinite alternate}
+.in-bolhas{position:absolute;inset:0;pointer-events:none}
+.in-bolhas i{position:absolute;bottom:-40px;left:var(--x);width:var(--t);height:var(--t);border-radius:50%;
+  border:2px solid rgba(73,192,143,.4);background:rgba(73,192,143,.1);animation:sobe var(--d) ease-in infinite;animation-delay:var(--a)}
+.in-logo{position:relative;width:min(80vw,460px);line-height:0;transform-origin:0 0}
+.in-logo svg{display:block;width:100%;height:auto;overflow:visible}
+.in-logo svg>path,.in-logo svg>g,.in-logo svg>circle{transform-box:fill-box;transform-origin:50% 100%}
+.in-logo [fill="rgb(43.864441%, 46.289062%, 48.146057%)"]{fill:var(--logo-cinza)}
+.in-pct{position:relative;font-family:var(--fonte-titulo);font-weight:800;font-size:15px;letter-spacing:.22em;color:var(--verde-forte);font-variant-numeric:tabular-nums}
+.in-barra{position:relative;width:min(64vw,260px);height:5px;border-radius:5px;background:var(--linha);overflow:hidden}
+.in-barra i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--verde-forte),var(--verde),#9CD6B5);box-shadow:0 0 12px rgba(73,192,143,.7)}
+.in-sub{position:relative;margin:0;color:var(--texto2);font-size:12px;letter-spacing:.22em;text-transform:uppercase;animation:aparece .6s ease calc(.9s*var(--k,1)) both}
+@keyframes fundoGira{from{transform:rotate(0) scale(1)}to{transform:rotate(28deg) scale(1.15)}}
+@keyframes sobe{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(18px,-110vh);opacity:0}}
+@keyframes aparece{from{opacity:0}to{opacity:1}}
+@keyframes camada{from{opacity:0;transform:translateY(130px)}to{opacity:1;transform:none}}
+@keyframes marca{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:none}}
+@keyframes letra{from{opacity:0;transform:translateY(80px) scale(.45)}to{opacity:1;transform:none}}
+@keyframes miuda{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes bolha{0%{opacity:0;transform:translateY(0) scale(.5)}20%{opacity:.95}100%{opacity:0;transform:translateY(-320px) scale(1.3)}}
 button:not(:disabled):hover{transform:translateY(-1px);filter:brightness(1.05)}
 @keyframes subir{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes logoEntra{from{opacity:0;transform:translateX(-10px);clip-path:inset(-8px 100% -8px -8px)}to{opacity:1;transform:none;clip-path:inset(-8px -8px -8px -8px)}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true">
+  <div class="fundo"></div>
+  <div class="in-bolhas"><i style="--x:6%;--t:14px;--d:9s;--a:0s"></i><i style="--x:16%;--t:26px;--d:12s;--a:2.5s"></i><i style="--x:27%;--t:10px;--d:8s;--a:4.5s"></i><i style="--x:38%;--t:20px;--d:11s;--a:1s"></i><i style="--x:49%;--t:32px;--d:13s;--a:3.5s"></i><i style="--x:60%;--t:12px;--d:9s;--a:6s"></i><i style="--x:71%;--t:24px;--d:12s;--a:0.8s"></i><i style="--x:82%;--t:16px;--d:10s;--a:5s"></i><i style="--x:92%;--t:28px;--d:13s;--a:2s"></i></div>
+  <div class="in-logo" id="inLogo"></div>
+  <div class="in-barra"><i id="inBarra"></i></div>
+  <div class="in-pct" id="inPct">0%</div>
+  <p class="in-sub">Faturamento dos parceiros</p>
+</div>
 <main class="cartao">
   <!--LOGO-->
   <h1>Faturamento dos parceiros</h1>
@@ -66,6 +116,54 @@ button:not(:disabled):hover{transform:translateY(-1px);filter:brightness(1.05)}
     <div class="erro" id="e" role="alert"></div>
   </form>
 </main>
+<script>
+// Abertura: monta a logo peça por peça, conta até 100% e leva a logo até o cartão de login.
+(function(){
+var intro=document.getElementById("intro"), cartao=document.querySelector(".cartao"), alvo=document.querySelector(".cartao .logo svg");
+function some(){intro.remove();document.body.classList.remove("intro-on")}
+var ss={get:function(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
+var reduz=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Sem logo, com movimento reduzido ou reabrindo o painel (sessão já aberta): sem abertura.
+if(!alvo||reduz||ss.get("lacliso-chave")){some();return}
+document.body.classList.add("intro-on");
+var k=ss.get("lacliso-intro")?.5:1; ss.set("lacliso-intro","1"); ss.set("lacliso-sp","1");
+intro.style.setProperty("--k",k);
+var svg=alvo.cloneNode(true); svg.removeAttribute("role"); svg.removeAttribute("aria-label");
+function an(el,nome,dur,atraso,curva){el.style.animation=nome+" "+(dur*k)+"s "+(curva||"cubic-bezier(.2,.8,.2,1)")+" "+(atraso*k)+"s both"}
+var f=[].slice.call(svg.children).filter(function(n){return n.tagName.toLowerCase()!=="defs"});
+f.forEach(function(n,i){
+  if(i<7)an(n,"letra",.7,.85+i*.08,"cubic-bezier(.34,1.56,.64,1)");
+  else if(i<33)an(n,"miuda",.45,1.55+(i-7)*.028);
+  else if(i<38)an(n,"camada",.7,.1+(i-33)*.13,"cubic-bezier(.34,1.3,.64,1)");
+  else an(n,"marca",.35,.8+(i-38)*.07);
+});
+[[252,26,30,0],[212,6,20,.5],[296,-8,14,1]].forEach(function(d){
+  var e=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  e.setAttribute("cx",d[0]);e.setAttribute("cy",d[1]);e.setAttribute("r",d[2]);e.setAttribute("fill","none");e.setAttribute("stroke","#49C08F");e.setAttribute("stroke-width","9");
+  e.style.animation="bolha "+(2.2*k)+"s ease-out "+((1.9+d[3])*k)+"s infinite both";svg.appendChild(e)});
+var logo=document.getElementById("inLogo"); logo.appendChild(svg);
+var barra=document.getElementById("inBarra"), pct=document.getElementById("inPct");
+var dur=2900*k, t0=performance.now(), fim=false;
+function passo(t){
+  if(fim)return;
+  var p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,2.2);
+  barra.style.width=(e*100)+"%"; pct.textContent=Math.round(e*100)+"%";
+  if(p<1)requestAnimationFrame(passo); else setTimeout(voa,220*k);
+}
+requestAnimationFrame(passo);
+function voa(){
+  if(fim)return; fim=true;
+  barra.style.width="100%"; pct.textContent="100%";
+  var de=logo.getBoundingClientRect(), para=alvo.getBoundingClientRect();
+  cartao.classList.add("voo","entra"); document.body.classList.remove("intro-on"); intro.classList.add("voando");
+  var s=para.width/de.width, dx=para.left-de.left, dy=para.top-de.top;
+  var a=logo.animate([{transform:"none"},{transform:"translate("+dx+"px,"+dy+"px) scale("+s+")"}],{duration:850,easing:"cubic-bezier(.65,0,.35,1)",fill:"forwards"});
+  a.onfinish=function(){cartao.classList.remove("voo");intro.remove()};
+}
+function pula(){if(fim)return;f.concat([].slice.call(svg.querySelectorAll("circle"))).forEach(function(n){n.style.animation="none"});voa()}
+intro.addEventListener("click",pula); addEventListener("keydown",pula,{once:true});
+})();
+</script>
 <script>
 (()=>{ // escopo próprio: nada daqui fica global depois que o painel substitui a página
 // O painel vem criptografado (AES-GCM) com uma chave própria. Cada usuário recebe essa chave
@@ -89,8 +187,9 @@ async function derivaChave(usuario,senha){
   const raw=await crypto.subtle.decrypt(RSA,priv,b64(u.k));
   return crypto.subtle.importKey("raw",raw,"AES-GCM",true,["decrypt"]);
 }
-async function abre(chave){
+async function abre(chave,anima){
   const html=dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(PACOTE.iv)},chave,b64(PACOTE.ct)));
+  if(anima&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.querySelector(".cartao").classList.add("sai");await new Promise(r=>setTimeout(r,280))}
   try{const raw=new Uint8Array(await crypto.subtle.exportKey("raw",chave));sessionStorage.setItem(CHAVE_SESSAO,PACOTE.iv+":"+btoa(String.fromCharCode(...raw)))}catch(_){}
   document.open(); document.write(html); document.close();
 }
@@ -104,7 +203,7 @@ document.getElementById("f").addEventListener("submit",async ev=>{
   ev.preventDefault();
   const b=document.getElementById("b"), e=document.getElementById("e");
   b.disabled=true; b.textContent="Entrando…"; e.textContent="";
-  try{ await abre(await derivaChave(document.getElementById("u").value,document.getElementById("s").value)); }
+  try{ await abre(await derivaChave(document.getElementById("u").value,document.getElementById("s").value),true); }
   catch(_){ e.textContent="Usuário ou senha incorretos."; b.disabled=false; b.textContent="Entrar"; document.getElementById("s").select(); }
 });
 })();
