@@ -82,7 +82,7 @@ revoke all on public.parceiros, public.faturamento, public.notas, public.plano_a
               public.ajustes_dados, public.lancamentos from anon, authenticated;
 grant select on public.parceiros, public.faturamento, public.notas, public.plano_acao,
                 public.ajustes_dados, public.lancamentos to authenticated;
-grant insert, update, delete on public.lancamentos to authenticated;
+grant insert, update, delete on public.lancamentos, public.plano_acao to authenticated;
 
 do $$
 declare t text;
@@ -94,16 +94,23 @@ begin
   end loop;
 end $$;
 
-drop policy if exists escrita_insere on public.lancamentos;
-drop policy if exists escrita_altera on public.lancamentos;
-drop policy if exists escrita_apaga  on public.lancamentos;
-create policy escrita_insere on public.lancamentos for insert to authenticated
-  with check ((select auth.jwt() ->> 'email') = 'painel@lacliso.app');
-create policy escrita_altera on public.lancamentos for update to authenticated
-  using ((select auth.jwt() ->> 'email') = 'painel@lacliso.app')
-  with check ((select auth.jwt() ->> 'email') = 'painel@lacliso.app');
-create policy escrita_apaga  on public.lancamentos for delete to authenticated
-  using ((select auth.jwt() ->> 'email') = 'painel@lacliso.app');
+-- Escrita pelo painel: lançamentos do mês e plano de ação.
+do $$
+declare t text;
+begin
+  foreach t in array array['lancamentos', 'plano_acao'] loop
+    execute format('drop policy if exists escrita_insere on public.%I', t);
+    execute format('drop policy if exists escrita_altera on public.%I', t);
+    execute format('drop policy if exists escrita_apaga  on public.%I', t);
+    execute format($p$create policy escrita_insere on public.%I for insert to authenticated
+      with check ((select auth.jwt() ->> 'email') = 'painel@lacliso.app')$p$, t);
+    execute format($p$create policy escrita_altera on public.%I for update to authenticated
+      using ((select auth.jwt() ->> 'email') = 'painel@lacliso.app')
+      with check ((select auth.jwt() ->> 'email') = 'painel@lacliso.app')$p$, t);
+    execute format($p$create policy escrita_apaga on public.%I for delete to authenticated
+      using ((select auth.jwt() ->> 'email') = 'painel@lacliso.app')$p$, t);
+  end loop;
+end $$;
 
 -- Atualiza a data do lançamento a cada alteração.
 create or replace function public.lancamentos_atualizado() returns trigger
