@@ -82,6 +82,14 @@ body.intro-on .cartao{visibility:hidden}
 .in-barra{position:relative;width:min(64vw,260px);height:5px;border-radius:5px;background:var(--linha);overflow:hidden}
 .in-barra i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--verde-forte),var(--verde),#9CD6B5);box-shadow:0 0 12px rgba(73,192,143,.7)}
 .in-sub{position:relative;margin:0;color:var(--texto2);font-size:12px;letter-spacing:.22em;text-transform:uppercase;animation:aparece .6s ease calc(.9s*var(--k,1)) both}
+#inLogo{transition:margin calc(.9s*var(--k,1)) cubic-bezier(.65,0,.35,1)}
+#inLogo.foco{margin:64px 0 46px}
+#inLogo svg{transform-origin:9.8% 55%;transition:transform calc(.9s*var(--k,1)) cubic-bezier(.65,0,.35,1)}
+#inLogo.foco svg{transform:translateX(40.2%) scale(2.1)}
+.in-barra{display:none}
+.in-pct{font-size:22px;letter-spacing:.12em;transition:transform .4s ease,color .4s ease}
+.in-pct.ok{transform:scale(1.12)}
+@keyframes bolhaLiq{0%{transform:translateY(0);opacity:0}15%{opacity:.75}100%{transform:translateY(-470px);opacity:0}}
 @keyframes fundoGira{from{transform:rotate(0) scale(1)}to{transform:rotate(28deg) scale(1.15)}}
 @keyframes sobe{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(18px,-110vh);opacity:0}}
 @keyframes aparece{from{opacity:0}to{opacity:1}}
@@ -118,7 +126,7 @@ button:not(:disabled):hover{transform:translateY(-1px);filter:brightness(1.05)}
   </form>
 </main>
 <script>
-// Abertura: monta a logo peça por peça, conta até 100% e leva a logo até o cartão de login.
+// Abertura: o frasco do símbolo enche até 100%, o nome aparece e a logo vai até o cartão de login.
 (function(){
 var intro=document.getElementById("intro"), cartao=document.querySelector(".cartao"), alvo=document.querySelector(".cartao .logo svg");
 function some(){intro.remove();document.body.classList.remove("intro-on")}
@@ -129,27 +137,61 @@ if(!alvo||reduz||ss.get("lacliso-chave")){some();return}
 document.body.classList.add("intro-on");
 var k=ss.get("lacliso-intro")?.5:1; ss.set("lacliso-intro","1"); ss.set("lacliso-sp","1");
 intro.style.setProperty("--k",k);
+
+// Frasco que enche: as camadas do símbolo ficam apagadas e um líquido com onda sobe por dentro.
+function montaFrasco(svg,pref,nomes,k){
+  var NS="http://www.w3.org/2000/svg";
+  var f=[].slice.call(svg.children).filter(function(n){return n.tagName.toLowerCase()!=="defs"});
+  var letras=f.slice(0,33), frasco=f.slice(33,42);
+  letras.forEach(function(n){n.style.opacity="0"});
+  frasco.forEach(function(n){n.style.opacity=".14"});
+  var defs=svg.querySelector("defs")||svg.insertBefore(document.createElementNS(NS,"defs"),svg.firstChild);
+  var cp=document.createElementNS(NS,"clipPath"); cp.id=pref+"Enche";
+  var onda=document.createElementNS(NS,"path"), d="M -520 0";
+  for(var x=-520;x<1040;x+=130) d+=" q 32.5 -12 65 0 t 65 0";
+  onda.setAttribute("d",d+" V 700 H -520 Z"); cp.appendChild(onda); defs.appendChild(cp);
+  var g=document.createElementNS(NS,"g"); g.setAttribute("clip-path","url(#"+cp.id+")");
+  frasco.forEach(function(n){var c=n.cloneNode(true); c.style.opacity=""; c.style.animation="none"; g.appendChild(c)});
+  [[150,500,11,0],[250,525,15,.8],[335,505,8,1.4],[205,535,7,.4],[300,540,12,2]].forEach(function(b){
+    var c=document.createElementNS(NS,"circle"); c.setAttribute("cx",b[0]); c.setAttribute("cy",b[1]); c.setAttribute("r",b[2]);
+    c.setAttribute("fill","#FFFFFF"); c.style.animation=nomes.liq+" "+(2.4*k)+"s ease-in "+(b[3]*k)+"s infinite both"; g.appendChild(c)});
+  svg.insertBefore(g,frasco[frasco.length-1].nextSibling);
+  var nivel=0, t0=performance.now(), raf=0, vivo=true;
+  function anda(t){ if(!vivo)return; var y=552-Math.min(nivel,1.06)*532;
+    onda.setAttribute("transform","translate("+(-(((t-t0)/8)%130))+" "+y+")"); raf=requestAnimationFrame(anda)}
+  raf=requestAnimationFrame(anda);
+  function bolhasGargalo(){
+    [[252,26,30,0],[212,6,20,.5],[296,-8,14,1]].forEach(function(b){
+      var e=document.createElementNS(NS,"circle");
+      e.setAttribute("cx",b[0]);e.setAttribute("cy",b[1]);e.setAttribute("r",b[2]);e.setAttribute("fill","none");e.setAttribute("stroke","#49C08F");e.setAttribute("stroke-width","9");
+      e.style.transformOrigin="center"; e.style.animation=nomes.bolha+" "+(2.2*k)+"s ease-out "+((.5+b[3])*k)+"s infinite both"; svg.appendChild(e)});
+  }
+  return {
+    nivel:function(p){nivel=p},
+    revela:function(an){
+      nivel=1.06; frasco.forEach(function(n){n.style.opacity=""});
+      letras.forEach(function(n,i){n.style.opacity=""; if(i<7)an(n,nomes.letra,.7,.25+i*.08,"cubic-bezier(.34,1.56,.64,1)"); else an(n,nomes.miuda,.45,.85+(i-7)*.025)});
+      bolhasGargalo();
+    },
+    pula:function(){nivel=1.06; frasco.forEach(function(n){n.style.opacity=""}); letras.forEach(function(n){n.style.opacity="";n.style.animation="none"})},
+    para:function(){vivo=false; cancelAnimationFrame(raf)}
+  };
+}
 var svg=alvo.cloneNode(true); svg.removeAttribute("role"); svg.removeAttribute("aria-label");
 function an(el,nome,dur,atraso,curva){el.style.animation=nome+" "+(dur*k)+"s "+(curva||"cubic-bezier(.2,.8,.2,1)")+" "+(atraso*k)+"s both"}
-var f=[].slice.call(svg.children).filter(function(n){return n.tagName.toLowerCase()!=="defs"});
-f.forEach(function(n,i){
-  if(i<7)an(n,"letra",.7,.85+i*.08,"cubic-bezier(.34,1.56,.64,1)");
-  else if(i<33)an(n,"miuda",.45,1.55+(i-7)*.028);
-  else if(i<38)an(n,"camada",.7,.1+(i-33)*.13,"cubic-bezier(.34,1.3,.64,1)");
-  else an(n,"marca",.35,.8+(i-38)*.07);
-});
-[[252,26,30,0],[212,6,20,.5],[296,-8,14,1]].forEach(function(d){
-  var e=document.createElementNS("http://www.w3.org/2000/svg","circle");
-  e.setAttribute("cx",d[0]);e.setAttribute("cy",d[1]);e.setAttribute("r",d[2]);e.setAttribute("fill","none");e.setAttribute("stroke","#49C08F");e.setAttribute("stroke-width","9");
-  e.style.animation="bolha "+(2.2*k)+"s ease-out "+((1.9+d[3])*k)+"s infinite both";svg.appendChild(e)});
-var logo=document.getElementById("inLogo"); logo.appendChild(svg);
+var logo=document.getElementById("inLogo"); logo.appendChild(svg); logo.classList.add("foco");
+var fr=montaFrasco(svg,"in",{letra:"letra",miuda:"miuda",bolha:"bolha",liq:"bolhaLiq"},k);
 var barra=document.getElementById("inBarra"), pct=document.getElementById("inPct");
-var dur=2900*k, t0=performance.now(), fim=false;
+var dur=2200*k, t0=performance.now(), fim=false, revelou=false;
 function passo(t){
-  if(fim)return;
-  var p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,2.2);
-  barra.style.width=(e*100)+"%"; pct.textContent=Math.round(e*100)+"%";
-  if(p<1)requestAnimationFrame(passo); else setTimeout(voa,220*k);
+  if(fim||revelou)return;
+  var p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,1.8);
+  fr.nivel(e); barra.style.width=(e*100)+"%"; pct.textContent=Math.round(e*100)+"%";
+  if(p<1)requestAnimationFrame(passo); else revela();
+}
+function revela(){
+  if(revelou)return; revelou=true; pct.textContent="100%"; pct.classList.add("ok");
+  logo.classList.remove("foco"); fr.revela(an); setTimeout(voa,1350*k);
 }
 requestAnimationFrame(passo);
 function voa(){
@@ -159,9 +201,12 @@ function voa(){
   cartao.classList.add("voo","entra"); document.body.classList.remove("intro-on"); intro.classList.add("voando");
   var s=para.width/de.width, dx=para.left-de.left, dy=para.top-de.top;
   var a=logo.animate([{transform:"none"},{transform:"translate("+dx+"px,"+dy+"px) scale("+s+")"}],{duration:850,easing:"cubic-bezier(.65,0,.35,1)",fill:"forwards"});
-  a.onfinish=function(){cartao.classList.remove("voo");intro.remove()};
+  a.onfinish=function(){fr.para();cartao.classList.remove("voo");intro.remove()};
 }
-function pula(){if(fim)return;f.concat([].slice.call(svg.querySelectorAll("circle"))).forEach(function(n){n.style.animation="none"});voa()}
+function pula(){
+  if(fim)return; revelou=true;
+  logo.style.transition="none"; svg.style.transition="none"; logo.classList.remove("foco"); fr.pula(); void logo.offsetWidth; voa();
+}
 intro.addEventListener("click",pula); addEventListener("keydown",pula,{once:true});
 })();
 </script>
