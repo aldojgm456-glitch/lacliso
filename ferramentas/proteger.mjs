@@ -27,6 +27,9 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PAINEL = join(RAIZ, "painel.html");
 const INDEX = join(RAIZ, "index.html");
 const LOGIN = join(RAIZ, "ferramentas", "login.html");
+// O logo do cartão de login fica num arquivo próprio: a abertura animada depende da estrutura
+// desse SVG, e o logo de dentro do painel pode mudar (ou sumir) sem avisar.
+const LOGO_LOGIN = join(RAIZ, "ferramentas", "logo-login.html");
 const ITERACOES = 600000;
 const SENHA_MINIMA = 12;
 const RSA = { name: "RSA-OAEP", hash: "SHA-256" };
@@ -105,7 +108,9 @@ async function destrava(p) {
 
 function grava(p, html) {
   const i = html.indexOf('<span class="logo">'), j = html.indexOf("</svg></span>", i);
-  const logo = i < 0 || j < 0 ? "" : html.slice(i, j + "</svg></span>".length);
+  const logo = existsSync(LOGO_LOGIN) ? readFileSync(LOGO_LOGIN, "utf8").trim()
+    : i < 0 || j < 0 ? "" : html.slice(i, j + "</svg></span>".length);
+  if (!logo) console.warn("Aviso: sem logo no cartão de login; a abertura animada não vai aparecer.");
   const login = readFileSync(LOGIN, "utf8")
     .replace("<!--LOGO-->", () => logo)
     .replace("/*PACOTE*/null", () => JSON.stringify(p));
