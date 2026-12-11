@@ -237,6 +237,10 @@ async function abre(chave,anima){
   const html=dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(PACOTE.iv)},chave,b64(PACOTE.ct)));
   if(anima&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.querySelector(".cartao").classList.add("sai");await new Promise(r=>setTimeout(r,280))}
   try{const raw=new Uint8Array(await crypto.subtle.exportKey("raw",chave));sessionStorage.setItem(CHAVE_SESSAO,PACOTE.iv+":"+btoa(String.fromCharCode(...raw)))}catch(_){}
+  // Com a página ainda carregando, o navegador ignora document.open() e o painel seria colado
+  // embaixo do login, ou o fim do carregamento interromperia o painel; isso acontece ao reabrir
+  // com a sessão já aberta. Por isso só troca a página depois que ela terminou de carregar.
+  if(document.readyState!=="complete") await new Promise(r=>addEventListener("load",()=>setTimeout(r),{once:true}));
   document.open(); document.write(html); document.close();
 }
 (async()=>{ // reabre sem pedir a senha de novo enquanto a aba estiver aberta
